@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NY Harbor Currents</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body { margin:0; }
+#map { height:100vh; }
+.legend {
+ position: absolute;
+ bottom: 20px;
+ left: 10px;
+ background: white;
+ padding: 10px;
+ border-radius: 8px;
+ font-size: 14px;
+}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="legend">
+<b>Current Speed</b><br>
+Blue = Weak<br>
+Orange = Moderate<br>
+Red = Strong
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+var map = L.map('map').setView([40.7, -74.0], 11);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+ attribution: '© OpenStreetMap'
+}).addTo(map);
+
+// Example simulated flow field (since browser can't read netCDF directly)
+function addVector(lat, lon, u, v) {
+ let speed = Math.sqrt(u*u + v*v);
+ let color = "blue";
+ if(speed > 1) color = "red";
+ else if(speed > 0.5) color = "orange";
+
+ let endLat = lat + v * 0.02;
+ let endLon = lon + u * 0.02;
+
+ L.polyline([[lat, lon], [endLat, endLon]], {
+   color: color,
+   weight: 2
+ }).addTo(map);
+}
+
+// Simulated grid across harbor
+for(let lat=40.55; lat<40.85; lat+=0.03){
+ for(let lon=-74.15; lon<-73.85; lon+=0.03){
+
+   let angle = Date.now()/500000; 
+   let u = Math.cos(angle + lat);
+   let v = Math.sin(angle + lon);
+
+   addVector(lat, lon, u, v);
+ }
+}
+</script>
+
+</body>
+</html>
